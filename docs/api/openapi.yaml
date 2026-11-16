@@ -1,0 +1,289 @@
+openapi: 3.1.0
+info:
+  title: JLPT Domain Models
+  version: 0.0.0
+tags: []
+paths: {}
+components:
+  schemas:
+    Common.PositiveInteger:
+      type: integer
+      minimum: 1
+    Common.ReviewStatus:
+      type: string
+      enum:
+        - pending
+        - verified
+    Common.Seconds:
+      type: number
+      format: double
+      minimum: 0
+    Exams.Choice:
+      type: object
+      required:
+        - number
+        - text
+      properties:
+        number:
+          $ref: '#/components/schemas/Common.PositiveInteger'
+        text:
+          type: string
+    Exams.Exam:
+      type: object
+      required:
+        - schema_version
+        - id
+        - level
+        - date
+        - sources
+        - passages
+        - sections
+      properties:
+        schema_version:
+          type: string
+        id:
+          type: string
+        level:
+          type: string
+        date:
+          $ref: '#/components/schemas/Exams.ExamMonth'
+        sources:
+          $ref: '#/components/schemas/Materials.Sources'
+        passages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exams.Passage'
+        sections:
+          type: array
+          prefixItems:
+            - $ref: '#/components/schemas/Exams.LanguageKnowledgeSection'
+            - $ref: '#/components/schemas/Exams.ReadingSection'
+            - $ref: '#/components/schemas/Exams.ListeningSection'
+          minItems: 3
+          maxItems: 3
+          description: 固定长度和顺序，每个分类恰好一次。
+    Exams.ExamMonth:
+      type: string
+      pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+    Exams.LanguageKnowledgeSection:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+          enum:
+            - language_knowledge
+        title:
+          type: string
+          enum:
+            - 言語知識（文字・語彙・文法）
+      allOf:
+        - $ref: '#/components/schemas/Exams.SectionBase'
+    Exams.ListeningSection:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+          enum:
+            - listening
+        title:
+          type: string
+          enum:
+            - 聴解
+      allOf:
+        - $ref: '#/components/schemas/Exams.SectionBase'
+    Exams.Passage:
+      type: object
+      required:
+        - id
+        - title
+        - content
+        - source_refs
+        - review_status
+      properties:
+        id:
+          type: string
+        title:
+          anyOf:
+            - type: string
+            - type: 'null'
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exams.TextSpan'
+          minItems: 1
+        source_refs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Materials.SourceRef'
+          minItems: 1
+        review_status:
+          $ref: '#/components/schemas/Common.ReviewStatus'
+    Exams.Question:
+      type: object
+      required:
+        - id
+        - number
+        - stem
+        - choices
+        - answer
+        - explanation
+        - passage_id
+        - audio_segment
+        - source
+        - review_status
+      properties:
+        id:
+          type: string
+        number:
+          $ref: '#/components/schemas/Common.PositiveInteger'
+        stem:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exams.TextSpan'
+          minItems: 1
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exams.Choice'
+          minItems: 1
+        answer:
+          anyOf:
+            - $ref: '#/components/schemas/Common.PositiveInteger'
+            - type: 'null'
+          description: 非空时须对应 choices 中的选项编号。
+        explanation:
+          anyOf:
+            - type: string
+            - type: 'null'
+        passage_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: 非空时须引用本试卷内的 Passage.id。
+        audio_segment:
+          anyOf:
+            - $ref: '#/components/schemas/Materials.AudioSegment'
+            - type: 'null'
+        source:
+          $ref: '#/components/schemas/Materials.SourceRef'
+        review_status:
+          $ref: '#/components/schemas/Common.ReviewStatus'
+    Exams.QuestionType:
+      type: object
+      required:
+        - number
+        - type
+        - instruction
+        - questions
+      properties:
+        number:
+          $ref: '#/components/schemas/Common.PositiveInteger'
+        type:
+          anyOf:
+            - type: string
+            - type: 'null'
+        instruction:
+          anyOf:
+            - type: string
+            - type: 'null'
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exams.Question'
+      description: 原卷每个「問題」对应一个问题类型，其下包含多道小题。
+    Exams.ReadingSection:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+          enum:
+            - reading
+        title:
+          type: string
+          enum:
+            - 読解
+      allOf:
+        - $ref: '#/components/schemas/Exams.SectionBase'
+    Exams.Section:
+      anyOf:
+        - $ref: '#/components/schemas/Exams.LanguageKnowledgeSection'
+        - $ref: '#/components/schemas/Exams.ReadingSection'
+        - $ref: '#/components/schemas/Exams.ListeningSection'
+    Exams.SectionBase:
+      type: object
+      required:
+        - question_types
+      properties:
+        question_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exams.QuestionType'
+      description: 分类的公共结构。
+    Exams.SectionId:
+      type: string
+      enum:
+        - language_knowledge
+        - reading
+        - listening
+      description: 三大分类的固定枚举。
+    Exams.TextSpan:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+        underline:
+          type: boolean
+          description: 缺省时按无下划线处理。
+    Materials.AudioSegment:
+      type: object
+      required:
+        - start_seconds
+        - end_seconds
+      properties:
+        start_seconds:
+          $ref: '#/components/schemas/Common.Seconds'
+        end_seconds:
+          $ref: '#/components/schemas/Common.Seconds'
+          description: 必须大于 start_seconds，且不超过音频时长。
+      description: 相对于 sources.audio 开头的秒数。
+    Materials.SourceRef:
+      type: object
+      required:
+        - file
+        - page
+      properties:
+        file:
+          type: string
+          description: 必须引用 Exam.sources 中的 PDF 来源键。
+        page:
+          $ref: '#/components/schemas/Common.PositiveInteger'
+          description: 从 1 开始，不超过来源 PDF 的总页数。
+    Materials.Sources:
+      type: object
+      required:
+        - exam
+        - answers
+        - audio
+      properties:
+        exam:
+          type: string
+        answers:
+          type: string
+        audio:
+          type: string
+      allOf:
+        - type: object
+          additionalProperties:
+            type: string
+      description: 路径相对于试卷 JSON 所在目录；允许增加其他来源键。

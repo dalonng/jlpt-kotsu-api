@@ -1,0 +1,13 @@
+# 模式 A：Swift API 在本机运行，开发时只启动外部依赖。
+# 当前没有外部依赖，因此无需执行 compose up。
+services:
+  api:
+    # 开发配置默认不启动 API；显式指定 api 服务时可运行容器检查。
+    profiles: [container]
+    volumes:
+      - type: bind
+        source: "${EXAM_DATA_DIR:-../../data/exams}"
+        target: /data/exams
+        read_only: true
+        bind:
+          create_host_path: false

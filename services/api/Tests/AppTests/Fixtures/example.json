@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "id": "jlpt-n2-2026-07",
+  "level": "N2",
+  "date": "2026-07",
+  "sources": {
+    "exam": "n2-exam.pdf",
+    "answers": "n2-answers-explanations-listening-transcript.pdf",
+    "audio": "n2-listening.mp3"
+  },
+  "passages": [],
+  "sections": [
+    {
+      "id": "language_knowledge",
+      "title": "言語知識（文字・語彙・文法）",
+      "question_types": [
+        {
+          "number": 1,
+          "type": "kanji_reading",
+          "instruction": "题组说明原文（示例占位，非原卷转录）",
+          "questions": [
+            {
+              "id": "language_knowledge-1-1",
+              "number": 1,
+              "stem": [
+                {
+                  "text": "题干前半部分"
+                },
+                {
+                  "text": "考查词语",
+                  "underline": true
+                },
+                {
+                  "text": "题干后半部分"
+                }
+              ],
+              "choices": [
+                {
+                  "number": 1,
+                  "text": "选项一"
+                },
+                {
+                  "number": 2,
+                  "text": "选项二"
+                },
+                {
+                  "number": 3,
+                  "text": "选项三"
+                },
+                {
+                  "number": 4,
+                  "text": "选项四"
+                }
+              ],
+              "answer": null,
+              "explanation": null,
+              "passage_id": null,
+              "audio_segment": null,
+              "source": {
+                "file": "exam",
+                "page": 1
+              },
+              "review_status": "pending"
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "type": null,
+          "instruction": null,
+          "questions": []
+        },
+        {
+          "number": 3,
+          "type": null,
+          "instruction": null,
+          "questions": []
+        },
+        {
+          "number": 4,
+          "type": null,
+          "instruction": null,
+          "questions": []
+        },
+        {
+          "number": 5,
+          "type": null,
+          "instruction": null,
+          "questions": []
+        },
+        {
+          "number": 6,
+          "type": null,
+          "instruction": null,
+          "questions": []
+        },
+        {
+          "number": 7,
+          "type": null,
+          "instruction": null,
+          "questions": []
+        },
+        {
+          "number": 8,
+          "type": null,
+          "instruction": null,
+          "questions": []
+        },
+        {
+          "number": 9,
+          "type": null,
+          "instruction": null,
+          "questions": []
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "title": "読解",
+      "question_types": []
+    },
+    {
+      "id": "listening",
+      "title": "聴解",
+      "question_types": []
+    }
+  ]
+}

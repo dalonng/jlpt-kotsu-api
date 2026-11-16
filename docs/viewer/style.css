@@ -1,0 +1,93 @@
+._mono_ouyit_1 {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+._literal_ouyit_5 {
+  color: var(--colorPaletteLightGreenForeground2);
+}
+
+._type-kind_ouyit_9 {
+  color: var(--colorPaletteBerryForeground2);
+}
+._type-kind-tag_ouyit_12 {
+  color: white;
+  background-color: var(--colorPaletteBerryForeground2);
+  border-radius: 2px;
+}
+._type-kind-tag-small_ouyit_17 {
+  height: 16px;
+  line-height: 16px;
+  font-size: 10px;
+  padding: 0 3px;
+}
+
+._type-kind-tag-auto_ouyit_24 {
+  padding: 1px 5px;
+}
+._string_yr0s7_1 {
+  color: var(--colorPaletteLightGreenForeground2);
+}
+
+._boolean_yr0s7_5 {
+  color: var(--colorPaletteDarkOrangeForeground1);
+}
+
+._number_yr0s7_9 {
+  color: var(--colorPaletteDarkOrangeForeground1);
+}
+
+._intrinsic_yr0s7_13 {
+  color: var(--colorPaletteDarkOrangeForeground1);
+}
+._inspect-type_pmg7n_1 {
+  font-size: 12px;
+}
+._inspect-type_pmg7n_1 ul {
+  padding: 0 0 0 16px;
+  margin: 0;
+}
+
+._inspect-type_pmg7n_1 > ul {
+  padding: 0;
+}
+
+._inspect-type_pmg7n_1 li {
+  margin: 0;
+  list-style: none;
+  position: relative;
+}
+
+._type-ui_pmg7n_19 {
+  display: inline;
+}
+._type-ui-header_pmg7n_22 {
+  cursor: pointer;
+  display: inline;
+}
+
+._type-ui-header_pmg7n_22:hover {
+  text-decoration: underline;
+}
+
+._type-name_pmg7n_31 {
+  color: var(--colorNeutralForeground2);
+}
+
+._property_pmg7n_35 {
+  color: var(--colorPaletteMarigoldForeground2);
+}
+
+._named-type-ref_pmg7n_39 {
+  color: var(--colorBrandForeground1);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+._named-type-ref_pmg7n_39:hover {
+  text-decoration: underline;
+}
+
+._js-value_pmg7n_49 {
+  color: var(--colorPaletteDarkOrangeForeground1);
+}
+/*$vite$:1*/

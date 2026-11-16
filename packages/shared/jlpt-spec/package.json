@@ -1,0 +1,26 @@
+{
+  "name": "jlpt-domain-spec",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "tspMain": "src/main.tsp",
+  "scripts": {
+    "check": "node --import ./scripts/viewer-compat.mjs ./node_modules/@typespec/compiler/cmd/tsp.js compile src/main.tsp --no-emit",
+    "build": "node --import ./scripts/viewer-compat.mjs ./node_modules/@typespec/compiler/cmd/tsp.js compile src/main.tsp",
+    "export:mermaid": "node scripts/schema-to-mermaid.mjs",
+    "export:plantuml": "node scripts/schema-to-plantuml.mjs",
+    "doc": "npm run build && npm run export:mermaid && npm run export:plantuml && npm run build:viewer",
+    "test": "node --test scripts/*.test.mjs",
+    "build:viewer": "node scripts/build-viewer.mjs"
+  },
+  "devDependencies": {
+    "@typespec/compiler": "1.18.0",
+    "@typespec/html-program-viewer": "0.88.0",
+    "@typespec/json-schema": "1.18.0",
+    "@typespec/openapi3": "1.18.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^26.1.0",
+    "mermaid": "^12.3.0",
+    "yaml": "^2.9.1"
+  }
+}

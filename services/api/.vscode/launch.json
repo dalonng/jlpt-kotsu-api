@@ -1,0 +1,24 @@
+{
+  "configurations": [
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:api}",
+      "name": "Debug jlpt-api",
+      "target": "jlpt-api",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug jlpt-api"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:api}",
+      "name": "Release jlpt-api",
+      "target": "jlpt-api",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release jlpt-api"
+    }
+  ]
+}

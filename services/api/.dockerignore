@@ -1,0 +1,8 @@
+# Only Swift package inputs belong in the build context.
+**
+!Package.swift
+!Package.resolved
+!Sources/
+!Sources/**
+!Tests/
+!Tests/**

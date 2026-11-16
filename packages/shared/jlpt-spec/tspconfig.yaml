@@ -1,0 +1,18 @@
+output-dir: "{project-root}/tsp-output"
+emit:
+  - "@typespec/json-schema"
+  - "@typespec/openapi3"
+  - "../scripts/viewer-emitter.mjs"
+options:
+  "@typespec/json-schema":
+    emitter-output-dir: "{project-root}/../../../docs/schema"
+    file-type: json
+  "@typespec/openapi3":
+    emitter-output-dir: "{project-root}/../../../docs/api"
+    output-file: openapi.yaml
+    file-type: yaml
+    openapi-versions:
+      - "3.1.0"
+    omit-unreachable-types: false
+  "jlpt-viewer":
+    emitter-output-dir: "{project-root}/../../../docs/viewer"

@@ -1,0 +1,529 @@
+openapi: 3.1.0
+info:
+  title: JLPT Kotsu API
+  version: 0.1.0
+  description: >-
+    Read-only exam catalog with stateless answer checking. Source data follows the
+    JLPT domain analysis in docs/architecture and packages/shared/jlpt-spec. These HTTP operations are defined by this
+    service; the source TypeSpec describes domain models only. GET operations also
+    accept HEAD with identical status and headers and no response body. Lists are
+    not paginated. Answer keys, explanations and internal source paths are omitted
+    from all GET responses. No account, attempt history or media serving is provided.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Health
+  - name: Exams
+  - name: Questions
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: health
+      summary: Check HTTP service liveness
+      description: Does not inspect external dependencies or completeness of the catalog.
+      responses:
+        '200':
+          $ref: '#/components/responses/Health'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    head:
+      tags: [Health]
+      operationId: headHealth
+      responses:
+        '200':
+          description: HTTP service is alive; no body.
+  /healthz:
+    get:
+      tags: [Health]
+      operationId: healthz
+      summary: Compatibility alias for /health
+      responses:
+        '200':
+          $ref: '#/components/responses/Health'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    head:
+      tags: [Health]
+      operationId: headHealthz
+      responses:
+        '200':
+          description: HTTP service is alive; no body.
+  /v1/exams:
+    get:
+      tags: [Exams]
+      operationId: listExams
+      summary: List exam metadata
+      description: >-
+        Optional level and date filters use exact string matches and may be combined.
+        Empty filters are ignored. Repeated known parameters return 400. Empty
+        results are represented by items as an empty array.
+      parameters:
+        - name: level
+          in: query
+          schema:
+            type: string
+          example: N2
+        - name: date
+          in: query
+          schema:
+            type: string
+          example: '2026-07'
+      responses:
+        '200':
+          description: Matching exam metadata in deterministic catalog order.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ExamSummary'
+        '400':
+          $ref: '#/components/responses/InvalidFilter'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    head:
+      tags: [Exams]
+      operationId: headExams
+      responses:
+        '200':
+          description: Same behavior as GET, without a response body.
+        '400':
+          description: Invalid repeated filter, without a response body.
+  /v1/exams/{examID}:
+    parameters:
+      - $ref: '#/components/parameters/ExamID'
+    get:
+      tags: [Exams]
+      operationId: getExam
+      summary: Get exam metadata
+      responses:
+        '200':
+          description: Exam metadata only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamSummary'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    head:
+      tags: [Exams]
+      operationId: headExam
+      responses:
+        '200':
+          description: Exam exists; no body.
+        '404':
+          description: Exam not found; no body.
+  /v1/exams/{examID}/sections:
+    parameters:
+      - $ref: '#/components/parameters/ExamID'
+    get:
+      tags: [Exams]
+      operationId: listSections
+      summary: List fixed sections and question group summaries
+      responses:
+        '200':
+          description: Three sections in language_knowledge, reading, listening order.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    minItems: 3
+                    maxItems: 3
+                    items:
+                      $ref: '#/components/schemas/SectionSummary'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    head:
+      tags: [Exams]
+      operationId: headSections
+      responses:
+        '200':
+          description: Exam exists; no body.
+        '404':
+          description: Exam not found; no body.
+  /v1/exams/{examID}/questions:
+    parameters:
+      - $ref: '#/components/parameters/ExamID'
+    get:
+      tags: [Questions]
+      operationId: listQuestions
+      summary: List question content without answers
+      description: >-
+        Questions remain in source section/group/question order. Optional filters
+        may be combined. Empty filters are ignored; repeated known filters are
+        invalid. Valid filters matching no questions return items as an empty array.
+        Pending content is returned with its review_status intact.
+      parameters:
+        - name: section
+          in: query
+          schema:
+            $ref: '#/components/schemas/SectionID'
+        - name: question_type
+          in: query
+          description: >-
+            Positive original group number (問題), not the English type code.
+            Response question_type is instead a nullable English type code.
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+      responses:
+        '200':
+          description: Matching safe question projections, including referenced passage content.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Question'
+        '400':
+          $ref: '#/components/responses/InvalidFilter'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    head:
+      tags: [Questions]
+      operationId: headQuestions
+      responses:
+        '200':
+          description: Same filtering behavior as GET; no body.
+        '400':
+          description: Invalid filters; no body.
+        '404':
+          description: Exam not found; no body.
+  /v1/exams/{examID}/questions/{questionID}:
+    parameters:
+      - $ref: '#/components/parameters/ExamID'
+      - $ref: '#/components/parameters/QuestionID'
+    get:
+      tags: [Questions]
+      operationId: getQuestion
+      summary: Get one question without its answer
+      responses:
+        '200':
+          description: Safe question projection with its passage when referenced.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    head:
+      tags: [Questions]
+      operationId: headQuestion
+      responses:
+        '200':
+          description: Question exists; no body.
+        '404':
+          description: Exam or question not found; no body.
+  /v1/exams/{examID}/questions/{questionID}/answers:
+    parameters:
+      - $ref: '#/components/parameters/ExamID'
+      - $ref: '#/components/parameters/QuestionID'
+    post:
+      tags: [Questions]
+      operationId: checkAnswer
+      summary: Check a selected original choice number
+      description: >-
+        Stateless operation; no attempt or history is stored. Grading requires a
+        verified question with a non-null answer key. A pending question or one
+        with no answer key returns 409 rather than inventing an answer. Request
+        bodies are limited to 65536 bytes, including whitespace. Content-Type must
+        be application/json; charset parameters are accepted. Unknown or duplicate
+        fields, null/non-integer choices, and trailing JSON values are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [choice_number]
+              properties:
+                choice_number:
+                  type: integer
+                  minimum: 1
+                  description: Original choice number, not a zero-based index.
+            example:
+              choice_number: 2
+      responses:
+        '200':
+          description: Correctness, verified answer and optional explanation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerResult'
+        '400':
+          description: invalid_request for malformed JSON or choice_number; invalid_choice for a number absent from the question choices.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '409':
+          description: answer_unavailable — no verified answer is available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: payload_too_large — request body exceeds 64 KiB.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: unsupported_media_type — Content-Type is missing, malformed or not application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  parameters:
+    ExamID:
+      name: examID
+      in: path
+      required: true
+      schema:
+        type: string
+      example: jlpt-n2-2026-07
+    QuestionID:
+      name: questionID
+      in: path
+      required: true
+      schema:
+        type: string
+      example: language_knowledge-1-1
+  responses:
+    Health:
+      description: HTTP service is alive.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status:
+                type: string
+                const: ok
+    InvalidFilter:
+      description: invalid_filter — unknown section, non-positive/non-integer group number, or repeated known filter.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: exam_not_found or question_not_found for an unknown resource. An unmatched route uses not_found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    MethodNotAllowed:
+      description: method_not_allowed — this route does not support the method.
+      headers:
+        Allow:
+          required: true
+          schema:
+            type: string
+            enum: ['GET, HEAD', POST]
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    SectionID:
+      type: string
+      enum: [language_knowledge, reading, listening]
+    ReviewStatus:
+      type: string
+      enum: [pending, verified]
+    ExamSummary:
+      type: object
+      additionalProperties: false
+      required: [id, level, date]
+      properties:
+        id:
+          type: string
+        level:
+          type: string
+        date:
+          type: string
+          pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+    SectionSummary:
+      type: object
+      additionalProperties: false
+      required: [id, title, question_types]
+      properties:
+        id:
+          $ref: '#/components/schemas/SectionID'
+        title:
+          type: string
+          enum: ['言語知識（文字・語彙・文法）', 読解, 聴解]
+        question_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionTypeSummary'
+    QuestionTypeSummary:
+      type: object
+      additionalProperties: false
+      required: [number, type, instruction, question_count]
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        type:
+          type: [string, 'null']
+          description: English type code, if transcribed.
+        instruction:
+          type: [string, 'null']
+        question_count:
+          type: integer
+          minimum: 0
+    TextSpan:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+        underline:
+          type: boolean
+          default: false
+    Choice:
+      type: object
+      additionalProperties: false
+      required: [number, text]
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        text:
+          type: string
+    AudioSegment:
+      type: object
+      additionalProperties: false
+      required: [start_seconds, end_seconds]
+      description: Seconds relative to the exam audio; end must exceed start. No media URL is exposed.
+      properties:
+        start_seconds:
+          type: number
+          minimum: 0
+        end_seconds:
+          type: number
+          minimum: 0
+    Passage:
+      type: object
+      additionalProperties: false
+      required: [id, title, content, review_status]
+      properties:
+        id:
+          type: string
+        title:
+          type: [string, 'null']
+        content:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/TextSpan'
+        review_status:
+          $ref: '#/components/schemas/ReviewStatus'
+    Question:
+      type: object
+      additionalProperties: false
+      required: [id, number, section_id, question_type_number, question_type, instruction, stem, choices, passage_id, passage, audio_segment, review_status]
+      properties:
+        id:
+          type: string
+        number:
+          type: integer
+          minimum: 1
+        section_id:
+          $ref: '#/components/schemas/SectionID'
+        question_type_number:
+          type: integer
+          minimum: 1
+          description: Original group number (問題).
+        question_type:
+          type: [string, 'null']
+          description: English type code, unlike the integer question_type query parameter.
+        instruction:
+          type: [string, 'null']
+        stem:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/TextSpan'
+        choices:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Choice'
+        passage_id:
+          type: [string, 'null']
+        passage:
+          anyOf:
+            - $ref: '#/components/schemas/Passage'
+            - type: 'null'
+        audio_segment:
+          anyOf:
+            - $ref: '#/components/schemas/AudioSegment'
+            - type: 'null'
+        review_status:
+          $ref: '#/components/schemas/ReviewStatus'
+    AnswerResult:
+      type: object
+      additionalProperties: false
+      required: [exam_id, question_id, choice_number, correct, answer, explanation]
+      properties:
+        exam_id:
+          type: string
+        question_id:
+          type: string
+        choice_number:
+          type: integer
+          minimum: 1
+        correct:
+          type: boolean
+        answer:
+          type: integer
+          minimum: 1
+        explanation:
+          type: [string, 'null']
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [invalid_request, unsupported_media_type, payload_too_large, method_not_allowed, not_found, exam_not_found, question_not_found, answer_unavailable, invalid_choice, invalid_filter, internal_error]
+            message:
+              type: string

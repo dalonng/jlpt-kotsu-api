@@ -1,0 +1,420 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "Exam.json",
+    "type": "object",
+    "properties": {
+        "schema_version": {
+            "type": "string"
+        },
+        "id": {
+            "type": "string"
+        },
+        "level": {
+            "type": "string"
+        },
+        "date": {
+            "$ref": "#/$defs/ExamMonth"
+        },
+        "sources": {
+            "$ref": "#/$defs/Sources"
+        },
+        "passages": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/Passage"
+            }
+        },
+        "sections": {
+            "type": "array",
+            "prefixItems": [
+                {
+                    "$ref": "#/$defs/LanguageKnowledgeSection"
+                },
+                {
+                    "$ref": "#/$defs/ReadingSection"
+                },
+                {
+                    "$ref": "#/$defs/ListeningSection"
+                }
+            ],
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "固定长度和顺序，每个分类恰好一次。"
+        }
+    },
+    "required": [
+        "schema_version",
+        "id",
+        "level",
+        "date",
+        "sources",
+        "passages",
+        "sections"
+    ],
+    "$defs": {
+        "ExamMonth": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        },
+        "Sources": {
+            "type": "object",
+            "properties": {
+                "exam": {
+                    "type": "string"
+                },
+                "answers": {
+                    "type": "string"
+                },
+                "audio": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "exam",
+                "answers",
+                "audio"
+            ],
+            "allOf": [
+                {
+                    "$ref": "#/$defs/RecordString"
+                }
+            ],
+            "description": "路径相对于试卷 JSON 所在目录；允许增加其他来源键。"
+        },
+        "Passage": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "title": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "content": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/TextSpan"
+                    },
+                    "minItems": 1
+                },
+                "source_refs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/SourceRef"
+                    },
+                    "minItems": 1
+                },
+                "review_status": {
+                    "$ref": "#/$defs/ReviewStatus"
+                }
+            },
+            "required": [
+                "id",
+                "title",
+                "content",
+                "source_refs",
+                "review_status"
+            ]
+        },
+        "LanguageKnowledgeSection": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "const": "language_knowledge"
+                },
+                "title": {
+                    "type": "string",
+                    "const": "言語知識（文字・語彙・文法）"
+                }
+            },
+            "required": [
+                "id",
+                "title"
+            ],
+            "allOf": [
+                {
+                    "$ref": "#/$defs/SectionBase"
+                }
+            ]
+        },
+        "ReadingSection": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "const": "reading"
+                },
+                "title": {
+                    "type": "string",
+                    "const": "読解"
+                }
+            },
+            "required": [
+                "id",
+                "title"
+            ],
+            "allOf": [
+                {
+                    "$ref": "#/$defs/SectionBase"
+                }
+            ]
+        },
+        "ListeningSection": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "const": "listening"
+                },
+                "title": {
+                    "type": "string",
+                    "const": "聴解"
+                }
+            },
+            "required": [
+                "id",
+                "title"
+            ],
+            "allOf": [
+                {
+                    "$ref": "#/$defs/SectionBase"
+                }
+            ]
+        },
+        "RecordString": {
+            "type": "object",
+            "properties": {},
+            "unevaluatedProperties": {
+                "type": "string"
+            }
+        },
+        "TextSpan": {
+            "type": "object",
+            "properties": {
+                "text": {
+                    "type": "string"
+                },
+                "underline": {
+                    "type": "boolean",
+                    "description": "缺省时按无下划线处理。"
+                }
+            },
+            "required": [
+                "text"
+            ]
+        },
+        "SourceRef": {
+            "type": "object",
+            "properties": {
+                "file": {
+                    "type": "string",
+                    "description": "必须引用 Exam.sources 中的 PDF 来源键。"
+                },
+                "page": {
+                    "$ref": "#/$defs/PositiveInteger",
+                    "description": "从 1 开始，不超过来源 PDF 的总页数。"
+                }
+            },
+            "required": [
+                "file",
+                "page"
+            ]
+        },
+        "ReviewStatus": {
+            "type": "string",
+            "enum": [
+                "pending",
+                "verified"
+            ]
+        },
+        "SectionBase": {
+            "type": "object",
+            "properties": {
+                "question_types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/QuestionType"
+                    }
+                }
+            },
+            "required": [
+                "question_types"
+            ],
+            "description": "分类的公共结构。"
+        },
+        "PositiveInteger": {
+            "type": "integer",
+            "minimum": 1
+        },
+        "QuestionType": {
+            "type": "object",
+            "properties": {
+                "number": {
+                    "$ref": "#/$defs/PositiveInteger"
+                },
+                "type": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "instruction": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/Question"
+                    }
+                }
+            },
+            "required": [
+                "number",
+                "type",
+                "instruction",
+                "questions"
+            ],
+            "description": "原卷每个「問題」对应一个问题类型，其下包含多道小题。"
+        },
+        "Question": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "number": {
+                    "$ref": "#/$defs/PositiveInteger"
+                },
+                "stem": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/TextSpan"
+                    },
+                    "minItems": 1
+                },
+                "choices": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/Choice"
+                    },
+                    "minItems": 1
+                },
+                "answer": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/PositiveInteger"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "非空时须对应 choices 中的选项编号。"
+                },
+                "explanation": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "passage_id": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "非空时须引用本试卷内的 Passage.id。"
+                },
+                "audio_segment": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/AudioSegment"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "source": {
+                    "$ref": "#/$defs/SourceRef"
+                },
+                "review_status": {
+                    "$ref": "#/$defs/ReviewStatus"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "stem",
+                "choices",
+                "answer",
+                "explanation",
+                "passage_id",
+                "audio_segment",
+                "source",
+                "review_status"
+            ]
+        },
+        "Choice": {
+            "type": "object",
+            "properties": {
+                "number": {
+                    "$ref": "#/$defs/PositiveInteger"
+                },
+                "text": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "number",
+                "text"
+            ]
+        },
+        "AudioSegment": {
+            "type": "object",
+            "properties": {
+                "start_seconds": {
+                    "$ref": "#/$defs/Seconds"
+                },
+                "end_seconds": {
+                    "$ref": "#/$defs/Seconds",
+                    "description": "必须大于 start_seconds，且不超过音频时长。"
+                }
+            },
+            "required": [
+                "start_seconds",
+                "end_seconds"
+            ],
+            "description": "相对于 sources.audio 开头的秒数。"
+        },
+        "Seconds": {
+            "type": "number",
+            "minimum": 0
+        }
+    }
+}

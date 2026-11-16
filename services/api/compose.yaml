@@ -1,0 +1,13 @@
+services:
+  api:
+    build:
+      context: .
+    image: jlpt-kotsu-api:local
+    ports:
+      - "${API_PORT:-8080}:8080"
+    environment:
+      HTTP_ADDR: ":8080"
+      SHUTDOWN_TIMEOUT: "${SHUTDOWN_TIMEOUT:-10s}"
+      EXAM_FILE: "${EXAM_FILE:-}"
+      EXAM_DIR: "${EXAM_DIR:-}"
+    stop_grace_period: "${STOP_GRACE_PERIOD:-30s}"

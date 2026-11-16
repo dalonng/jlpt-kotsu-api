@@ -2,25 +2,36 @@
 default:
     @just --list
 
-# 启动服务
+resolve:
+    swift package resolve
+
 run:
-    go run ./cmd/server
+    swift run jlpt-api
 
-# 构建可执行文件
+dev: run
+
 build:
-    go build -trimpath -o bin/api ./cmd/server
+    swift build --product jlpt-api
 
-# 执行测试与竞态检测
 test:
-    go test -race ./...
+    swift test
 
-# 执行静态检查
-vet:
-    go vet ./...
+lint:
+    swift format lint --strict --recursive Sources Tests Package.swift
 
-# 格式化 Go 代码
 fmt:
-    gofmt -w cmd internal
+    swift format format --in-place --recursive Sources Tests Package.swift
 
-# 执行静态检查与测试
-check: vet test
+check: build test
+
+docker-build:
+    docker compose build api
+
+docker-up:
+    docker compose up --build -d --wait api
+
+docker-down:
+    docker compose down
+
+docker-logs:
+    docker compose logs -f api

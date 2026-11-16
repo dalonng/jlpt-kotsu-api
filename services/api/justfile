@@ -1,0 +1,26 @@
+# 列出可用命令
+default:
+    @just --list
+
+# 启动服务
+run:
+    go run ./cmd/server
+
+# 构建可执行文件
+build:
+    go build -trimpath -o bin/api ./cmd/server
+
+# 执行测试与竞态检测
+test:
+    go test -race ./...
+
+# 执行静态检查
+vet:
+    go vet ./...
+
+# 格式化 Go 代码
+fmt:
+    gofmt -w cmd internal
+
+# 执行静态检查与测试
+check: vet test

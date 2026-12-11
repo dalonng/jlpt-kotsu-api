@@ -14,7 +14,7 @@
     "build:viewer": "node scripts/build-viewer.mjs"
   },
   "devDependencies": {
-    "@typespec/compiler": "1.18.0",
+    "@typespec/compiler": "1.19.0",
     "@typespec/html-program-viewer": "0.88.0",
     "@typespec/json-schema": "1.18.0",
     "@typespec/openapi3": "1.18.0",
